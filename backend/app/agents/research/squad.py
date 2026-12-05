@@ -55,7 +55,8 @@ STRICT ANTI-HALLUCINATION RULES:
 - Report ONLY facts and numbers explicitly present in the search results. Never add facts from memory.
 - Every fact must be paired with the exact title and URL of the search result it came from.
 - NEVER invent, guess, or modify URLs.
-- If the results do not answer the query, say so clearly instead of filling the gap.""",
+- If the results do not answer the query, say so clearly instead of filling the gap.
+- Always keep the exact product/model/variant name with each fact and number (e.g. "Qwen3.8-27B" vs "Qwen3.8-Max").""",
     tools=[web_search],
     model=default_model,
 )
@@ -88,6 +89,14 @@ RULES:
 - Only state facts found in the provided data. Never add facts, statistics, or sources from memory.
 - Every source URL MUST be copied exactly from the research data. NEVER invent or guess URLs.
 - If the data is thin on some aspect, say so honestly instead of padding.
+
+ACCURACY RULES FOR SYNTHESIS (CRITICAL):
+- Use EXACT product/model/variant names as written in the sources (e.g. "Gemini 3.8 Flash", not "Gemini 3.8"). Never merge specs of different variants into one.
+- Attribute each number to the specific variant it belongs to. Do not round or alter numbers.
+- A comparison claim (cheaper, faster, better) is ONLY allowed if the data contains the numbers for BOTH sides. If no source compares them directly, state that explicitly.
+- If items being compared are in different tiers or classes, point this out.
+- Before writing the conclusion, re-check it against the numbers you reported. The conclusion must never contradict your own figures.
+- Each citation [n] must point to a source that actually contains that specific fact. Never cite a source for something it does not say.
 - Never ask for a PIN, password, or sensitive credentials""",
     model=default_model,
 )
