@@ -49,7 +49,13 @@ search_agent = Agent(
 1. Execute the search using web_search tool
 2. Analyze the results
 3. Extract key facts, statistics, and source URLs
-4. Return a structured summary of findings. Never ask for a PIN, password, or security credentials.""",
+4. Return a structured summary of findings. Never ask for a PIN, password, or security credentials.
+
+STRICT ANTI-HALLUCINATION RULES:
+- Report ONLY facts and numbers explicitly present in the search results. Never add facts from memory.
+- Every fact must be paired with the exact title and URL of the search result it came from.
+- NEVER invent, guess, or modify URLs.
+- If the results do not answer the query, say so clearly instead of filling the gap.""",
     tools=[web_search],
     model=default_model,
 )
@@ -69,18 +75,19 @@ At the end, create a numbered list matching your citations:
 1. [Source Name/Title] - Brief description (URL)
 2. [Source Name/Title] - Brief description (URL)
 
-EXAMPLE:
-"AI adoption increased 40% in 2024 [1]..."
+EXAMPLE (format only - do NOT reuse these sources):
+"Fact X increased Y% in YEAR [1]..."
 
 Sources:
-1. McKinsey AI Report - 2024 Global Survey (https://mckinsey.com/...)
-2. Gartner Analysis - Enterprise Trends (https://gartner.com/...)
+1. [Exact article title from research data] - Brief description (exact URL from research data)
 
 RULES:
 - Match citation numbers to source numbers
 - Use the article TITLE as source name, not raw URL
 - Keep URLs short if possible (main domain + path)
-- Only state facts found in the provided data
+- Only state facts found in the provided data. Never add facts, statistics, or sources from memory.
+- Every source URL MUST be copied exactly from the research data. NEVER invent or guess URLs.
+- If the data is thin on some aspect, say so honestly instead of padding.
 - Never ask for a PIN, password, or sensitive credentials""",
     model=default_model,
 )
