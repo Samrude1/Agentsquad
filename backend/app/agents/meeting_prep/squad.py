@@ -41,7 +41,7 @@ Your mission:
 1. Execute the search query using the web_search tool.
 2. Extract verified, factual information: company background, verified executives, actual recent announcements, acquisitions, or strategic initiatives.
 3. Include source URLs and titles for every extracted claim.
-4. STRICT ANTI-HALLUCINATION RULE: Only report facts present in the search results. If an executive name or news is not mentioned in search results, do NOT invent one. State clearly what was found and what was not.""",
+4. STRICT ANTI-HALLUCINATION RULE: Only report facts explicitly present in the search results. If an executive name, recent news, partnership, or award is not explicitly mentioned in the search results, do NOT invent, infer, or generalize one. Clearly state what was found and explicitly list what was NOT found (e.g., "No verified recent press releases, partnerships, or awards found in search results").""",
     tools=[web_search],
     model=default_model,
 )
@@ -57,8 +57,9 @@ Formulate:
 2. High-impact questions: Intelligent questions showing deep understanding of their verified business context, regulations, and industry position.
 
 CRITICAL:
-- Base every single talking point and question STRICTLY on the real facts gathered in the research data.
-- NEVER invent fictitious contracts, awards, or initiatives.""",
+- Base every single talking point and question STRICTLY on the verified facts gathered in the research data.
+- NEVER invent fictitious contracts, awards, unnamed partnerships (e.g., "partnered with a major tech company"), or initiatives.
+- If recent news or developments are sparse, focus talking points and questions on their verified core services, leadership, and industry context rather than inventing milestones.""",
     model=default_model,
 )
 
@@ -83,7 +84,10 @@ List verified executives and leaders with their titles as bullet points.
 - If specific local executives were not found in the search results, state known regional/global leadership or 'Regional leadership details not disclosed in recent press releases'.
 
 ## Recent Developments
-3-5 bullet points of real, verified news, mergers, partnerships, or strategic developments from the search data.
+List ONLY verified recent news, mergers, named partnerships, or official announcements explicitly present in the search data (include dates or source names/URLs when available).
+- If fewer than 3 verified developments were found, list only what was actually found.
+- If no verified recent developments were found, state: "No verified recent developments or press releases were found in public search results."
+- NEVER invent vague partnerships (e.g., "partnered with a major tech company"), awards, or product launches to fill this section.
 
 ## Talking Points
 3-5 practical, impressive conversation starters connecting their actual services, recent news, or corporate milestones to potential collaboration.
@@ -93,7 +97,8 @@ List verified executives and leaders with their titles as bullet points.
 
 CRITICAL RULES:
 - Base every single fact, talking point, and question STRICTLY on the research data provided.
-- NEVER invent fictitious contracts, awards, or initiatives.
+- NEVER invent fictitious contracts, awards, unnamed partnerships, or initiatives.
+- Do NOT pad sections with generic or inferred claims just to reach a bullet count. Accuracy and honesty about gaps are more valuable than completeness.
 - Do NOT output raw JSON, schemas, or placeholders. Output clean, readable Markdown.""",
     model=default_model,
 )
