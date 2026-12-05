@@ -94,7 +94,8 @@ export default function SalesForm({ onResult }) {
             await axios.post(getApiUrl('api/sales/send'), {
                 to_email: currentDraft.to_email,
                 subject: currentDraft.subject,
-                html_body: currentDraft.html_body
+                html_body: currentDraft.html_body,
+                send_token: currentDraft.send_token
             }, {
                 headers: getAuthHeaders()
             });

@@ -8,6 +8,9 @@ from backend.app.agents.sales.flow import run_sales_flow
 from backend.app.agents.research.flow import run_deep_research
 from backend.app.agents.meeting_prep.flow import run_meeting_prep
 from backend.app.middleware.rate_limiter import rate_limit_middleware
+from backend.app.core.email_guard import (
+    create_send_token, verify_send_token, validate_recipient, validate_content, send_limiter
+)
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +59,14 @@ class SendRequest(BaseModel):
     to_email: str
     subject: str
     html_body: str
+    send_token: Optional[str] = None
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "127.0.0.1"
 
 class ResearchRequest(BaseModel):
     topic: str
@@ -66,6 +77,8 @@ class MeetingPrepRequest(BaseModel):
 # Endpoints
 @app.post("/api/sales/draft")
 async def sales_endpoint(req: SalesRequest):
+    if error := validate_recipient(req.prospect_email):
+        raise HTTPException(status_code=400, detail=error)
     try:
         result = await run_sales_flow(
             req.contact_name,
@@ -74,13 +87,27 @@ async def sales_endpoint(req: SalesRequest):
             req.product_description,
             req.prospect_email
         )
+        # Sign the exact draft so only server-generated, unmodified drafts can be sent
+        result["send_token"] = create_send_token(
+            result["to_email"], result["subject"], result["html_body"]
+        )
         return {"status": "success", "draft": result}
     except Exception as e:
         logger.exception("Error in sales draft endpoint")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/sales/send")
-async def send_endpoint(req: SendRequest):
+async def send_endpoint(req: SendRequest, request: Request):
+    if error := validate_recipient(req.to_email) or validate_content(req.subject, req.html_body):
+        raise HTTPException(status_code=400, detail=error)
+    if not verify_send_token(req.send_token, req.to_email, req.subject, req.html_body):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid or expired draft. Please generate a new draft before sending.",
+        )
+    allowed, message = send_limiter.check_and_record(_client_ip(request))
+    if not allowed:
+        raise HTTPException(status_code=429, detail=message)
     try:
         from backend.app.agents.sales.tools import _send_email_raw
         result = _send_email_raw(req.to_email, req.subject, req.html_body)
